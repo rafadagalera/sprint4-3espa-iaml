@@ -6,6 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_DEFAULT_OVERLAY = str(_PROJECT_ROOT / "docs" / "evaluation" / "demo_overlay.png")
+
 import cv2
 
 from nutri_vision.vision.pipeline import read_label, load_classifier
@@ -16,7 +19,7 @@ from nutri_vision.vision.segment import extract_chars
 def main():
     parser = argparse.ArgumentParser(description="Lê a tabela nutricional de uma foto.")
     parser.add_argument("image", help="caminho da foto do rótulo")
-    parser.add_argument("--overlay", default="docs/evaluation/demo_overlay.png",
+    parser.add_argument("--overlay", default=_DEFAULT_OVERLAY,
                         help="onde salvar a imagem com as bboxes")
     args = parser.parse_args()
 

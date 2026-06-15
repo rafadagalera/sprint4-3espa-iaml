@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 from nutri_vision.vision.pipeline import tokens_to_value, group_tokens_by_line
 
@@ -22,6 +23,7 @@ def test_group_tokens_by_line():
     assert groups == [["2", "4", "0"], ["1", "2"]]
 
 
+@pytest.mark.slow
 def test_read_label_end_to_end_numero_sintetico(tmp_path):
     """Renderiza uma linha '240' com o synth, salva, e verifica que o pipeline a lê."""
     import cv2
@@ -36,7 +38,6 @@ def test_read_label_end_to_end_numero_sintetico(tmp_path):
 
     # Monta uma imagem com "240" (três dígitos lado a lado), fundo claro
     digits = [render_char(d, seed=900 + i) for i, d in enumerate("240")]
-    # inverte para fundo claro/tinta escura já é o formato de render_char
     canvas = np.full((40, 130), 245, dtype=np.uint8)
     for i, dimg in enumerate(digits):
         big = cv2.resize(dimg, (30, 30))
