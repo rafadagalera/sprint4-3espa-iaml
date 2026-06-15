@@ -53,10 +53,15 @@ def load_classifier(model_path: Path = None):
 
 
 def _predict_chars(model, char_boxes):
-    """Classifica cada CharBox. Retorna lista de (char, line)."""
+    """Classifica cada CharBox. Retorna lista de (char, line).
+
+    O segmentador produz crops com foreground branco (texto=255, fundo=0).
+    O modelo foi treinado em imagens com fundo claro (~230-255) e tinta escura (~0-60),
+    então invertemos os crops antes de enviar ao modelo.
+    """
     if not char_boxes:
         return []
-    X = np.array([cb.image for cb in char_boxes], dtype=np.float32)[..., np.newaxis] / 255.0
+    X = np.array([255 - cb.image for cb in char_boxes], dtype=np.float32)[..., np.newaxis] / 255.0
     preds = model.predict(X, verbose=0).argmax(axis=1)
     return [(CLASSES[p], cb.line) for p, cb in zip(preds, char_boxes)]
 
