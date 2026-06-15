@@ -42,3 +42,22 @@ def test_charbox_tem_linha_atribuida():
     binary = to_binary(_make_line_image())
     chars = extract_chars(binary)
     assert all(c.line == chars[0].line for c in chars)  # mesma linha
+
+
+def test_extract_chars_multiplas_linhas():
+    # dois blocos em linha 0, dois blocos em linha 1 (separação vertical > line_tol)
+    img = np.full((80, 120), 240, dtype=np.uint8)
+    # linha 0: y=5..20
+    for x in [10, 50]:
+        img[5:20, x:x + 16] = 20
+    # linha 1: y=50..65
+    for x in [10, 50]:
+        img[50:65, x:x + 16] = 20
+    from nutri_vision.vision.preprocess import to_binary
+    binary = to_binary(img)
+    chars = extract_chars(binary)
+    assert len(chars) == 4
+    line_indices = [c.line for c in chars]
+    assert line_indices[0] == line_indices[1]  # mesma linha
+    assert line_indices[2] == line_indices[3]  # mesma linha
+    assert line_indices[0] != line_indices[2]  # linhas diferentes
