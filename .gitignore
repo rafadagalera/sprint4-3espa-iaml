@@ -1,6 +1,15 @@
-__pycache__/
-*.pyc
+# venv
 .venv/
-venv/
-artifacts/*.keras
-.ipynb_checkpoints/
+
+# artefatos de treino (binários grandes)
+artifacts/model.keras
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# gerados por matplotlib
+*.png
+!docs/evaluation/*.png
