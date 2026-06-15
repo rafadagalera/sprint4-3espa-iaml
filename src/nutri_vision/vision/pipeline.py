@@ -21,11 +21,13 @@ CANONICAL_FIELDS = [
 def tokens_to_value(tokens: list[str]) -> float:
     """Converte tokens de caractere num número. Ignora unidades e blank; vírgula→ponto."""
     digits = ""
+    has_decimal = False
     for t in tokens:
         if t in "0123456789":
             digits += t
-        elif t in (",", "."):
+        elif t in (",", ".") and not has_decimal:
             digits += "."
+            has_decimal = True
     return float(digits) if digits else 0.0
 
 
@@ -68,8 +70,8 @@ def read_label(image_path: str, model=None) -> dict:
     lines = group_tokens_by_line(items)
     values = [tokens_to_value(line) for line in lines]
     result = {}
-    for field, value in zip(CANONICAL_FIELDS, values):
-        result[field] = value
+    for i, field in enumerate(CANONICAL_FIELDS):
+        result[field] = values[i] if i < len(values) else 0.0
     return result
 
 
