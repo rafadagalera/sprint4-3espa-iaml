@@ -59,6 +59,7 @@ def main(n_per_class: int = 2000, seed: int = 42):
     ax[1].plot(history.history["val_accuracy"], label="val")
     ax[1].set_title("Accuracy"); ax[1].legend()
     fig.savefig(EVAL / "training_curves.png", dpi=120, bbox_inches="tight")
+    plt.close(fig)
 
     # Matriz de confusão no val set
     y_pred = model.predict(Xval).argmax(axis=1)
@@ -70,6 +71,7 @@ def main(n_per_class: int = 2000, seed: int = 42):
     plt.title(f"Matriz de confusão (val acc={acc:.4f})")
     plt.ylabel("Real"); plt.xlabel("Predito")
     plt.savefig(EVAL / "confusion_matrix.png", dpi=120, bbox_inches="tight")
+    plt.close()
 
     print(f"\nVal accuracy: {acc:.4f}")
     print(f"Modelo salvo em {ARTIFACTS / 'model.keras'}")
