@@ -28,7 +28,7 @@ def tokens_to_value(tokens: list[str]) -> float:
         elif t in (",", ".") and not has_decimal:
             digits += "."
             has_decimal = True
-    return float(digits) if digits else 0.0
+    return float(digits) if digits and any(c.isdigit() for c in digits) else 0.0
 
 
 def group_tokens_by_line(items: list[tuple]) -> list[list[str]]:
