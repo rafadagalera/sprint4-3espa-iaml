@@ -1,8 +1,11 @@
 """Geração de dataset sintético de caracteres impressos de rótulos."""
+import functools
+import os
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .classes import CLASSES, NUM_CLASSES, char_to_index
+from .classes import CLASSES, NUM_CLASSES
 
 # Fontes sans-serif comuns em embalagens, disponíveis no sistema.
 FONT_PATHS = [
@@ -17,8 +20,8 @@ GLYPH = {c: c for c in CLASSES if c != "blank"}
 GLYPH["blank"] = ""
 
 
+@functools.lru_cache(maxsize=None)
 def _available_fonts():
-    import os
     return [p for p in FONT_PATHS if os.path.exists(p)] or [None]
 
 
@@ -48,13 +51,14 @@ def render_char(char: str, seed: int) -> np.ndarray:
     arr += rng.normal(0, rng.uniform(0, 12), arr.shape)
     arr = np.clip(arr, 0, 255)
     # Reduz para 28x28
-    small = np.array(Image.fromarray(arr.astype(np.uint8)).resize((28, 28), Image.BILINEAR))
+    small = np.array(Image.fromarray(arr.astype(np.uint8)).resize((28, 28), Image.Resampling.BILINEAR))
     return small.astype(np.uint8)
 
 
 def generate_dataset(n_per_class: int, seed: int = 42):
     """Gera (X, y) com n_per_class amostras por classe. X normalizado [0,1] shape (N,28,28,1); y one-hot."""
     images, labels = [], []
+    # counter garante seeds únicas por amostra; multiplicar por 1000 é seguro enquanto n_per_class < 1000.
     counter = seed * 1000
     for class_idx, char in enumerate(CLASSES):
         for _ in range(n_per_class):
